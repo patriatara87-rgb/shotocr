@@ -1,0 +1,36 @@
+[package]
+name = "shotocr"
+version = "2.0.0"
+edition = "2021"
+
+[dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_Graphics_Gdi",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_System_SystemInformation",
+    "Win32_Security",
+    "Win32_UI_Controls",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_Networking_WinHttp",
+] }
+serde_json = "1"
+base64 = "0.22"
+png = "0.17"
+wreq = { version = "0.16", features = ["gzip", "brotli", "deflate", "zstd"] }
+wreq-util = "0.2"
+tokio = { version = "1", features = ["rt", "time", "net"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

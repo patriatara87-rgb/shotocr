@@ -1,0 +1,18 @@
+# build artifacts
+/rust/target/
+/rust/boringssl-src/
+/dist/
+/installer/
+/build/
+/__pycache__/
+*.log
+*.bak
+*.bak_*
+
+# local tooling
+/rust/toolchain-mingw.cmake
+/rust/.cargo/
+
+# secrets / local config
+.env
+config.json
