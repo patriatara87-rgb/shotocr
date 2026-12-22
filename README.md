@@ -18,6 +18,15 @@ OCR + translation uses **OpenCode Free** models directly (`opencode.ai`), tried 
 
 No account, no API key, no server required. If OpenCode rejects the free request, the app reports the error.
 
+## Installation (Windows x64)
+
+1. Download **`ShotOCR_Setup.exe`** from the [latest release](https://github.com/patriatara87-rgb/shotocr/releases/latest).
+2. Run the installer (no admin needed — installs per-user to `%LOCALAPPDATA%\Programs\ShotOCR`).
+   If Windows SmartScreen warns that the app is unsigned, click **More info → Run anyway**.
+3. Choose Desktop shortcut / Start Menu / autostart options, then finish. ShotOCR starts in the tray.
+
+Uninstall via Windows Settings → Apps, or run the uninstaller in the install folder.
+
 ## Usage
 
 1. Run `ShotOCR.exe` (tray icon appears).
