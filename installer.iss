@@ -1,5 +1,5 @@
 #define MyAppName "ShotOCR"
-#define MyAppVersion "2.3.0"
+#define MyAppVersion "2.3.1"
 #define MyAppExeName "ShotOCR.exe"
 #define MyAppPublisher "Patria"
 

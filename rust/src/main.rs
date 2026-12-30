@@ -624,8 +624,17 @@ unsafe fn paint_editor(hwnd: HWND) {
     let hdc = BeginPaint(hwnd, &mut ps);
     let mut rc: RECT = zeroed();
     GetClientRect(hwnd, &mut rc);
+    let (w, h) = (rc.right, rc.bottom);
+    if w <= 0 || h <= 0 {
+        EndPaint(hwnd, &ps);
+        return;
+    }
+    // Double buffer: gambar semuanya ke memory DC dulu, baru BitBlt -> tidak flicker saat hover.
+    let mem = CreateCompatibleDC(hdc);
+    let bmp = CreateCompatibleBitmap(hdc, w, h);
+    let oldbmp = SelectObject(mem, bmp);
     let bg = st(|s| s.brush_bg);
-    FillRect(hdc, &rc, bg);
+    FillRect(mem, &rc, bg);
     let layout = st(|s| s.layout);
     let dims = st(|s| s.crop.as_ref().map(|c| (c.w, c.h)));
     if let Some((cw, ch)) = dims {
@@ -635,10 +644,10 @@ unsafe fn paint_editor(hwnd: HWND) {
         let bmi = image::make_bmi(cw, ch, true);
         st(|s| {
             if let Some(c) = &s.crop {
-                SetStretchBltMode(hdc, HALFTONE);
-                SetBrushOrgEx(hdc, 0, 0, null_mut());
+                SetStretchBltMode(mem, HALFTONE);
+                SetBrushOrgEx(mem, 0, 0, null_mut());
                 StretchDIBits(
-                    hdc,
+                    mem,
                     pr.left,
                     pr.top,
                     pw,
@@ -657,17 +666,21 @@ unsafe fn paint_editor(hwnd: HWND) {
         let info = format!("{} x {} px", cw, ch);
         let irect = RECT { left: pr.left, top: layout.info_y, right: rc.right, bottom: layout.info_y + 18 };
         let fsmall = st(|s| s.font_small);
-        draw_text_in(hdc, &info, &irect, FG_DIM, fsmall, DT_LEFT | DT_SINGLELINE);
+        draw_text_in(mem, &info, &irect, FG_DIM, fsmall, DT_LEFT | DT_SINGLELINE);
     }
     let (hover, pressed, busy) = st(|s| (s.hover, s.pressed, s.ocr_busy));
-    draw_button(hdc, &layout.save, "Simpan", hover == 1, pressed == 1, false, false);
+    draw_button(mem, &layout.save, "Simpan", hover == 1, pressed == 1, false, false);
     let ocr_label = if busy { "OCR..." } else { "OCR + Terjemah" };
-    draw_button(hdc, &layout.ocr, ocr_label, hover == 2, pressed == 2, busy, true);
-    draw_button(hdc, &layout.close, "Tutup", hover == 3, pressed == 3, false, false);
+    draw_button(mem, &layout.ocr, ocr_label, hover == 2, pressed == 2, busy, true);
+    draw_button(mem, &layout.close, "Tutup", hover == 3, pressed == 3, false, false);
     let status = st(|s| s.status.clone());
     let srect = RECT { left: 12, top: layout.status_y, right: rc.right - 12, bottom: rc.bottom - 4 };
     let fsmall = st(|s| s.font_small);
-    draw_text_in(hdc, &status, &srect, FG_DIM, fsmall, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS);
+    draw_text_in(mem, &status, &srect, FG_DIM, fsmall, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS);
+    BitBlt(hdc, 0, 0, w, h, mem, 0, 0, SRCCOPY);
+    SelectObject(mem, oldbmp);
+    DeleteObject(bmp);
+    DeleteDC(mem);
     EndPaint(hwnd, &ps);
 }
 
